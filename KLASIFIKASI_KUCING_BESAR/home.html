@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediksi Kucing Besar</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Prediksi Kucing Besar</h1>
+        <p>Unggah gambar kucing besar untuk melihat prediksi dari model AI.</p>
+
+        <form id="upload-form" enctype="multipart/form-data">
+            <input type="file" id="image" name="image" accept="image/*" required>
+            <button type="submit">Prediksi</button>
+        </form>
+
+        <div id="result" class="hidden">
+            <h3>Hasil Prediksi:</h3>
+            <p id="class-name">Kelas: <span></span></p>
+            <p id="confidence">Kepercayaan: <span></span></p>
+        </div>
+
+        <div id="error-message" class="hidden">
+            <p>Tidak ada file yang dipilih atau ada kesalahan dalam pengolahan gambar.</p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('upload-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            var formData = new FormData();
+            var fileInput = document.getElementById('image');
+            formData.append('image', fileInput.files[0]);
+
+            fetch('http://127.0.0.1:8080/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.class) {
+                    document.getElementById('result').classList.remove('hidden');
+                    document.getElementById('class-name').querySelector('span').innerText = data.class;
+                    document.getElementById('confidence').querySelector('span').innerText = (data.confidence * 100).toFixed(2) + '%';
+                    document.getElementById('error-message').classList.add('hidden');
+                } else {
+                    document.getElementById('error-message').classList.remove('hidden');
+                    document.getElementById('result').classList.add('hidden');
+                }
+            })
+            .catch(error => {
+                document.getElementById('error-message').classList.remove('hidden');
+                document.getElementById('result').classList.add('hidden');
+                console.error('Error:', error);
+            });
+        });
+    </script>
+</body>
+</html>
